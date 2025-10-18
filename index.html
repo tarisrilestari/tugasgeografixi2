@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Posisi Strategis & SDA Indonesia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Dasar & Reset */
+        :root {
+            --color-primary: #007bff; /* Biru cerah */
+            --color-secondary: #6c757d; /* Abu-abu */
+            --color-background: #f8f9fa; /* Putih lembut */
+            --color-card-bg: #ffffff;
+            --color-text: #343a40;
+            --color-success: #28a745;
+            --color-warning: #ffc107;
+            --color-danger: #dc3545;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--color-background);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--color-primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+        }
+
+        .header h1 {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-weight: 300;
+            opacity: 0.9;
+        }
+
+        /* Card Soal */
+        .question-card {
+            background: var(--color-card-bg);
+            margin: 20px;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* Bayangan lembut */
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        /* Transisi antar Soal */
+        .slide-enter {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        .slide-leave {
+            opacity: 0;
+            transform: translateX(-20px);
+            position: absolute;
+            width: 100%;
+        }
+
+        #quiz-area {
+            position: relative;
+            min-height: 350px; /* Minimal tinggi agar tidak melompat */
+        }
+
+        /* Soal Navigation */
+        .question-indicator {
+            text-align: center;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            padding: 0 20px;
+        }
+
+        .question-card h3 {
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        /* Opsi Jawaban (List) */
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option-item {
+            margin-bottom: 10px;
+        }
+
+        .option-label {
+            display: block;
+            padding: 12px 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            font-size: 1em;
+        }
+
+        .option-label:hover {
+            background-color: #e9ecef;
+            border-color: var(--color-primary);
+        }
+
+        .option-label.selected {
+            background-color: #e2f0ff;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
+        }
+
+        .option-label input[type="radio"] {
+            margin-right: 10px;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--color-secondary);
+            border-radius: 50%;
+            transition: border-color 0.2s, background-color 0.2s;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .option-label input[type="radio"]:checked {
+            border-color: var(--color-primary);
+            background-color: var(--color-primary);
+        }
+
+        .option-label input[type="radio"]:checked::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Tombol Navigasi */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s, opacity 0.3s;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+
+        .btn-secondary {
+            background-color: var(--color-secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #5a6268;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-submit {
+            background-color: var(--color-success);
+            color: white;
+            padding: 12px 25px;
+            font-size: 1.1em;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background-color: #1e7e34;
+        }
+
+        /* Area Pre-Kuis (Input Nama) */
+        #start-area {
+            padding: 30px;
+            text-align: center;
+            background: var(--color-card-bg);
+            border-radius: 10px;
+            margin: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        #start-area h2 {
+            margin-bottom: 20px;
+            color: var(--color-primary);
+        }
+
+        #start-area input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        #start-area input:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.2);
+            outline: none;
+        }
+
+        /* Area Hasil Kuis */
+        #result-area {
+            padding: 30px;
+            text-align: center;
+            background: var(--color-card-bg);
+            border-radius: 10px;
+            margin: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        #result-area h2 {
+            color: var(--color-success);
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        #result-area p {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        #result-area .score {
+            font-size: 3em;
+            color: var(--color-primary);
+            font-weight: 700;
+            margin: 15px 0;
+            display: block;
+        }
+
+        #result-area .motivation {
+            font-style: italic;
+            color: var(--color-secondary);
+            margin-top: 15px;
+            font-size: 1.1em;
+        }
+
+        /* Pesan Sudah Selesai */
+        #completion-message {
+            padding: 40px;
+            text-align: center;
+            background: #ffe0b2; /* Oranye lembut */
+            color: #e65100; /* Coklat gelap */
+            font-size: 1.4em;
+            font-weight: 600;
+            border-radius: 10px;
+            margin: 20px;
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.1);
+        }
+
+        /* Tampilan Admin/Guru (Download Hasil) */
+        #admin-actions {
+            margin-top: 20px;
+            padding: 0 20px 20px;
+            text-align: center;
+        }
+
+        .btn-download {
+            background-color: var(--color-warning);
+            color: var(--color-text);
+            font-size: 1em;
+        }
+
+        .btn-download:hover {
+            background-color: #e0a800;
+        }
+
+        /* Animasi Kunci */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsif */
+        @media (max-width: 600px) {
+            .nav-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .btn {
+                min-width: 100%;
+            }
+            body {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <div class="header">
+            <h1>Kuis Posisi Strategis & SDA Indonesia 🇮🇩</h1>
+            <p>Uji pemahamanmu tentang geografi dan kekayaan alam Nusantara.</p>
+        </div>
+
+        <div id="completion-message" style="display: none;">
+            <span role="img" aria-label="stop">🛑</span> Kamu sudah menyelesaikan kuis ini. Terima kasih!
+        </div>
+
+        <div id="start-area">
+            <h2>Selamat Datang!</h2>
+            <p>Masukkan nama Anda untuk memulai kuis 25 soal ini.</p>
+            <input type="text" id="student-name" placeholder="Nama Lengkap Siswa" required>
+            <button id="start-quiz-btn" class="btn btn-primary btn-submit">Mulai Kuis Sekarang</button>
+        </div>
+
+        <div id="quiz-area" style="display: none;">
+            <div class="question-indicator">
+                Soal <span id="current-q-num">1</span> dari <span id="total-q-num">25</span>
+            </div>
+
+            <div id="question-card-placeholder">
+                </div>
+
+            <div class="nav-buttons">
+                <button id="prev-btn" class="btn btn-secondary" disabled>&#8592; Sebelumnya</button>
+                <button id="next-btn" class="btn btn-primary">Selanjutnya &#8594;</button>
+                <button id="submit-btn" class="btn btn-submit" style="display: none;">Kirim Jawaban</button>
+            </div>
+        </div>
+
+        <div id="result-area" style="display: none;">
+            <h2>Hasil Kuis Anda 🎉</h2>
+            <p>Nama: <span id="result-name"></span></p>
+            <span id="final-score" class="score"></span>
+            <p id="result-time"></p>
+            <p id="result-date"></p>
+            <p id="motivation-message" class="motivation"></p>
+        </div>
+
+        <div id="admin-actions">
+            <button id="download-results-btn" class="btn btn-download" style="display: none;">Download Hasil Kuis (.csv)</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Data Soal Kuis
+        const quizQuestions = [
+            // Total 25 Soal
+            {
+                q: "Salah satu dampak positif utama posisi silang Indonesia di antara dua benua (Asia dan Australia) adalah...",
+                options: ["A. Ketersediaan sumber daya mineral yang melimpah", "B. Menjadi jalur pelayaran dan perdagangan internasional yang ramai", "C. Memiliki keanekaragaman hayati yang rendah", "D. Mendorong pertumbuhan sektor pertanian intensif", "E. Kondisi geologi yang sangat stabil"],
+                answer: "B. Menjadi jalur pelayaran dan perdagangan internasional yang ramai"
+            },
+            {
+                q: "Indonesia berada di pertemuan tiga lempeng tektonik utama, yaitu...",
+                options: ["A. Pasifik, Amerika, dan Afrika", "B. Eurasia, Pasifik, dan Indo-Australia", "C. Nazca, Karibia, dan Eurasia", "D. Antartika, Pasifik, dan Indo-Australia", "E. Amerika Utara, Amerika Selatan, dan Pasifik"],
+                answer: "B. Eurasia, Pasifik, dan Indo-Australia"
+            },
+            {
+                q: "Potensi sumber daya alam perikanan Indonesia sangat besar karena berada pada pertemuan dua samudra. Samudra yang dimaksud adalah...",
+                options: ["A. Atlantik dan Pasifik", "B. Hindia dan Arktik", "C. Pasifik dan Arktik", "D. Hindia dan Pasifik", "E. Atlantik dan Hindia"],
+                answer: "D. Hindia dan Pasifik"
+            },
+            {
+                q: "Batu bara, minyak bumi, dan gas alam di Indonesia termasuk dalam kategori sumber daya alam...",
+                options: ["A. Terbarukan dan hayati", "B. Non-terbarukan dan non-hayati", "C. Terbarukan dan non-hayati", "D. Non-terbarukan dan hayati", "E. Abiotik dan biotik"],
+                answer: "B. Non-terbarukan dan non-hayati"
+            },
+            {
+                q: "Kondisi geografis Indonesia sebagai negara kepulauan terbesar di dunia memberikan potensi besar pada sumber energi terbarukan, yaitu...",
+                options: ["A. Panas bumi dan air terjun", "B. Angin dan biomassa", "C. Panas bumi dan laut (arus/gelombang)", "D. Nuklir dan biomassa", "E. Matahari dan batu bara"],
+                answer: "C. Panas bumi dan laut (arus/gelombang)"
+            },
+            {
+                q: "Selat Malaka adalah contoh perairan strategis yang menunjukkan pentingnya posisi Indonesia dalam jalur...",
+                options: ["A. Migrasi hewan", "B. Perdagangan dan pelayaran global", "C. Komunikasi antariksa", "D. Irigasi pertanian", "E. Pembangkit listrik tenaga air"],
+                answer: "B. Perdagangan dan pelayaran global"
+            },
+            {
+                q: "Salah satu sumber daya alam hutan yang menjadi komoditas ekspor utama Indonesia selain kayu adalah...",
+                options: ["A. Emas", "B. Tembakau", "C. Kopi", "D. Rotan", "E. Alpukat"],
+                answer: "D. Rotan"
+            },
+            {
+                q: "Indonesia memiliki 'Ring of Fire' (Cincin Api Pasifik) yang menyebabkan tingginya potensi bencana, namun di sisi lain memberikan potensi sumber daya alam berupa...",
+                options: ["A. Padang rumput yang luas", "B. Tanah subur dan energi panas bumi", "C. Cadangan minyak bumi di lepas pantai", "D. Hutan mangrove yang lebat", "E. Sungai-sungai besar yang stabil"],
+                answer: "B. Tanah subur dan energi panas bumi"
+            },
+            {
+                q: "Zona Ekonomi Eksklusif (ZEE) Indonesia memberikan hak eksklusif kepada Indonesia untuk memanfaatkan sumber daya alam sejauh...",
+                options: ["A. 12 mil laut dari garis pantai", "B. 24 mil laut dari garis pantai", "C. 200 mil laut dari garis pangkal", "D. 350 mil laut dari garis pangkal", "E. 500 mil laut dari garis pantai"],
+                answer: "C. 200 mil laut dari garis pangkal"
+            },
+            {
+                q: "Komoditas pertanian utama Indonesia yang merupakan bahan baku industri karet adalah...",
+                options: ["A. Kelapa sawit", "B. Tebu", "C. Kina", "D. Getah pohon Hevea brasiliensis", "E. Kakao"],
+                answer: "D. Getah pohon Hevea brasiliensis"
+            },
+            {
+                q: "Kekayaan mineral yang banyak ditemukan di Pulau Bangka dan Belitung adalah...",
+                options: ["A. Emas", "B. Nikel", "C. Timah", "D. Bauksit", "E. Tembaga"],
+                answer: "C. Timah"
+            },
+            {
+                q: "Potensi sumber daya alam laut yang menjadi bahan baku pembuatan garam adalah...",
+                options: ["A. Terumbu karang", "B. Air laut (mengandung NaCl)", "C. Rumput laut", "D. Pasir kuarsa", "E. Plankton"],
+                answer: "B. Air laut (mengandung NaCl)"
+            },
+            {
+                q: "Secara astronomis, Indonesia terletak di antara 6° LU–11° LS dan 95° BT–141° BT. Hal ini menyebabkan Indonesia memiliki iklim...",
+                options: ["A. Subtropis", "B. Sedang", "C. Dingin", "D. Tropis", "E. Mediterania"],
+                answer: "D. Tropis"
+            },
+            {
+                q: "Salah satu kelemahan posisi strategis Indonesia yang harus diatasi pemerintah adalah...",
+                options: ["A. Sulitnya mendapatkan tenaga kerja terampil", "B. Rentan terhadap penyelundupan dan kejahatan transnasional", "C. Tingginya curah hujan sepanjang tahun", "D. Kurangnya cadangan mineral", "E. Minimnya lahan pertanian"],
+                answer: "B. Rentan terhadap penyelundupan dan kejahatan transnasional"
+            },
+            {
+                q: "Mineral utama yang merupakan bahan baku pembuatan aluminium adalah...",
+                options: ["A. Besi", "B. Timah", "C. Bauksit", "D. Nikel", "E. Mangan"],
+                answer: "C. Bauksit"
+            },
+            {
+                q: "Indonesia disebut sebagai 'Paru-paru Dunia' karena potensi sumber daya alam berupa...",
+                options: ["A. Hutan tropis yang luas", "B. Perkebunan kelapa sawit", "C. Lapisan atmosfer yang tebal", "D. Dataran tinggi yang sejuk", "E. Pegunungan vulkanik"],
+                answer: "A. Hutan tropis yang luas"
+            },
+            {
+                q: "Potensi energi terbarukan di Indonesia yang memanfaatkan aliran sungai deras dan air terjun adalah...",
+                options: ["A. Tenaga surya", "B. Tenaga angin (Bayu)", "C. Pembangkit Listrik Tenaga Air (PLTA)", "D. Panas bumi", "E. Biomassa"],
+                answer: "C. Pembangkit Listrik Tenaga Air (PLTA)"
+            },
+            {
+                q: "Jalur migrasi fauna Asia ke Australia dan sebaliknya di Indonesia dikenal sebagai...",
+                options: ["A. Jalur Khatulistiwa", "B. Jalur Lempeng", "C. Garis Wallace dan Garis Weber", "D. Selat Sunda", "E. Alur Laut Kepulauan Indonesia (ALKI)"],
+                answer: "C. Garis Wallace dan Garis Weber"
+            },
+            {
+                q: "Potensi sumber daya laut yang dapat dimanfaatkan sebagai bahan baku pembuatan agar-agar dan kosmetik adalah...",
+                options: ["A. Ikan Tuna", "B. Mutiara", "C. Terumbu Karang", "D. Rumput Laut", "E. Minyak Ikan"],
+                answer: "D. Rumput Laut"
+            },
+            {
+                q: "Pulau di Indonesia yang memiliki cadangan nikel terbesar dan sangat penting untuk industri baterai adalah...",
+                options: ["A. Sumatera", "B. Jawa", "C. Kalimantan", "D. Sulawesi", "E. Papua"],
+                answer: "D. Sulawesi"
+            },
+            {
+                q: "ALKI (Alur Laut Kepulauan Indonesia) menunjukkan peran Indonesia dalam menjamin...",
+                options: ["A. Kedaulatan perikanan", "B. Hak lintas damai bagi kapal asing", "C. Eksploitasi minyak bumi", "D. Konservasi terumbu karang", "E. Penambangan pasir laut"],
+                answer: "B. Hak lintas damai bagi kapal asing"
+            },
+            {
+                q: "Lokasi strategis Indonesia yang terletak di antara dua jalur pegunungan, yaitu Sirkum Mediterania dan Sirkum Pasifik, menyebabkan Indonesia kaya akan...",
+                options: ["A. Gurun pasir", "B. Gunung api dan mineral vulkanik", "C. Lapisan es", "D. Padang sabana", "E. Dataran aluvial"],
+                answer: "B. Gunung api dan mineral vulkanik"
+            },
+            {
+                q: "Tembaga, salah satu mineral penting, di Indonesia banyak ditemukan di daerah...",
+                options: ["A. Pulau Bangka", "B. Pegunungan Jayawijaya (Papua)", "C. Pesisir Kalimantan Barat", "D. Danau Toba", "E. Pesisir Utara Jawa"],
+                answer: "B. Pegunungan Jayawijaya (Papua)"
+            },
+            {
+                q: "Potensi sumber daya alam non-hayati yang sering dieksploitasi di perairan Natuna adalah...",
+                options: ["A. Emas", "B. Gas alam", "C. Mutiara", "D. Rumput laut", "E. Terumbu karang"],
+                answer: "B. Gas alam"
+            },
+            {
+                q: "Indonesia terletak di antara dua samudra yang mempengaruhi kondisi iklim dan musim, yaitu...",
+                options: ["A. Samudra Arktik dan Atlantik", "B. Samudra Pasifik dan Hindia", "C. Samudra Atlantik dan Hindia", "D. Samudra Pasifik dan Arktik", "E. Samudra Selatan dan Pasifik"],
+                answer: "B. Samudra Pasifik dan Hindia"
+            }
+        ];
+
+        // Variabel Global
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizQuestions.length).fill(null);
+        let studentName = '';
+        let quizCompleted = false;
+        let startTime = null;
+
+        // Elemen DOM
+        const startArea = document.getElementById('start-area');
+        const quizArea = document.getElementById('quiz-area');
+        const resultArea = document.getElementById('result-area');
+        const completionMessage = document.getElementById('completion-message');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const studentNameInput = document.getElementById('student-name');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const qPlaceholder = document.getElementById('question-card-placeholder');
+        const currentQNum = document.getElementById('current-q-num');
+        const totalQNum = document.getElementById('total-q-num');
+        const downloadBtn = document.getElementById('download-results-btn');
+
+        /**
+         * Pengecekan Awal: Cek status penyelesaian kuis dari localStorage.
+         */
+        function checkCompletionStatus() {
+            const status = localStorage.getItem('quiz_completion_status');
+            if (status === 'completed') {
+                quizCompleted = true;
+                startArea.style.display = 'none';
+                quizArea.style.display = 'none';
+                resultArea.style.display = 'none';
+                completionMessage.style.display = 'block';
+                // Tampilkan tombol download (simulasi mode guru/admin)
+                downloadBtn.style.display = 'block';
+            } else {
+                startArea.style.display = 'block';
+                downloadBtn.style.display = 'block'; // Tetap tampilkan download untuk guru
+            }
+            totalQNum.textContent = quizQuestions.length;
+        }
+
+        /**
+         * Memuat soal kuis saat ini ke DOM.
+         * @param {number} index - Indeks soal yang akan dimuat.
+         * @param {string} direction - Arah transisi ('next' atau 'prev').
+         */
+        function loadQuestion(index, direction = 'next') {
+            const question = quizQuestions[index];
+            const currentAnswer = userAnswers[index];
+
+            // Animasi Transisi
+            const transitionClass = direction === 'next' ? 'slide-leave' : 'slide-leave-prev'; // Tambahkan animasi jika perlu
+            const existingCard = qPlaceholder.querySelector('.question-card');
+
+            if (existingCard) {
+                existingCard.classList.add(transitionClass);
+                setTimeout(() => {
+                    existingCard.remove();
+                    renderNewQuestion(question, index, currentAnswer, direction);
+                }, 300); // Durasi sesuai transisi CSS
+            } else {
+                renderNewQuestion(question, index, currentAnswer, direction);
+            }
+        }
+
+        function renderNewQuestion(question, index, currentAnswer, direction) {
+            const newCard = document.createElement('div');
+            newCard.className = 'question-card slide-enter';
+            newCard.dataset.index = index;
+
+            // HTML untuk Soal dan Opsi
+            let optionsHtml = question.options.map((option, optIndex) => {
+                const isChecked = currentAnswer === option;
+                const optionId = `q${index}-opt${optIndex}`;
+                return `
+                    <li class="option-item">
+                        <label for="${optionId}" class="option-label ${isChecked ? 'selected' : ''}">
+                            <input type="radio" id="${optionId}" name="q${index}" value="${option}" ${isChecked ? 'checked' : ''} disabled>
+                            ${option}
+                        </label>
+                    </li>
+                `;
+            }).join('');
+
+            newCard.innerHTML = `
+                <h3>${index + 1}. ${question.q}</h3>
+                <ul class="options-list">
+                    ${optionsHtml}
+                </ul>
+            `;
+
+            qPlaceholder.appendChild(newCard);
+
+            // Terapkan listener setelah kartu dimuat
+            setTimeout(() => {
+                newCard.classList.remove('slide-enter');
+                // Hanya aktifkan radio button jika kuis belum selesai
+                if (!quizCompleted) {
+                    addOptionListeners(newCard, index);
+                }
+            }, 50); // Jeda kecil untuk memicu transisi
+
+            // Update indikator dan tombol
+            currentQNum.textContent = index + 1;
+            updateNavigationButtons();
+        }
+
+        /**
+         * Menambahkan event listener ke opsi jawaban.
+         * @param {HTMLElement} card - Kartu soal saat ini.
+         * @param {number} index - Indeks soal saat ini.
+         */
+        function addOptionListeners(card, index) {
+            const radioButtons = card.querySelectorAll('input[type="radio"]');
+
+            // Aktifkan input
+            radioButtons.forEach(radio => radio.disabled = false);
+
+            radioButtons.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    // Hanya izinkan satu kali jawab per soal
+                    if (userAnswers[index] === null) {
+                         // Simpan jawaban
+                        userAnswers[index] = e.target.value;
+
+                        // Perbarui tampilan (efek border)
+                        card.querySelectorAll('.option-label').forEach(label => label.classList.remove('selected'));
+                        e.target.closest('.option-label').classList.add('selected');
+
+                        // Lanjut ke soal berikutnya secara otomatis (opsional, tapi bagus untuk UX)
+                        // setTimeout(() => {
+                        //     if (index < quizQuestions.length - 1) {
+                        //         currentQuestionIndex++;
+                        //         loadQuestion(currentQuestionIndex, 'next');
+                        //     } else {
+                        //         updateNavigationButtons(); // Update status tombol kirim
+                        //     }
+                        // }, 500);
+                    } else {
+                        // Jika sudah pernah dijawab, reset tampilan (karena kita melarang perubahan)
+                        // Biarkan jawaban yang tersimpan tetap ada
+                        // Untuk kasus ini, kita biarkan tombol radio tetap terpilih
+                    }
+                });
+            });
+        }
+
+
+        /**
+         * Mengupdate status tombol 'Sebelumnya', 'Selanjutnya', dan 'Kirim'.
+         */
+        function updateNavigationButtons() {
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.disabled = currentQuestionIndex === quizQuestions.length - 1;
+
+            if (currentQuestionIndex === quizQuestions.length - 1) {
+                // Tampilkan tombol 'Kirim' di soal terakhir
+                submitBtn.style.display = 'inline-block';
+                nextBtn.style.display = 'none';
+            } else {
+                submitBtn.style.display = 'none';
+                nextBtn.style.display = 'inline-block';
+            }
+
+            // Jika kuis sudah selesai, nonaktifkan semua tombol navigasi dan kirim
+            if (quizCompleted) {
+                prevBtn.disabled = true;
+                nextBtn.disabled = true;
+                submitBtn.disabled = true;
+            }
+        }
+
+        /**
+         * Menghitung dan menampilkan hasil kuis.
+         */
+        function calculateScore() {
+            let correctCount = 0;
+            quizQuestions.forEach((q, index) => {
+                if (userAnswers[index] === q.answer) {
+                    correctCount++;
+                }
+            });
+
+            // Waktu pengerjaan
+            const endTime = new Date();
+            const durationMs = endTime - startTime;
+            const durationSeconds = Math.round(durationMs / 1000);
+            const durationMinutes = Math.floor(durationSeconds / 60);
+            const remainingSeconds = durationSeconds % 60;
+            const timeTaken = `${durationMinutes} menit ${remainingSeconds} detik`;
+
+            // Skor dihitung per soal (Skor Maks 100)
+            const scorePerQuestion = 100 / quizQuestions.length;
+            const finalScore = Math.round(correctCount * scorePerQuestion);
+
+            // Simpan hasil ke localStorage
+            const resultData = {
+                nama: studentName,
+                skor: finalScore,
+                waktu_selesai: timeTaken,
+                tanggal: endTime.toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' })
+            };
+            saveResultToStorage(resultData);
+
+            // Tandai kuis selesai di localStorage
+            localStorage.setItem('quiz_completion_status', 'completed');
+            quizCompleted = true;
+
+            // Tampilkan hasil
+            quizArea.style.display = 'none';
+            resultArea.style.display = 'block';
+            submitBtn.disabled = true;
+            document.getElementById('result-name').textContent = studentName;
+            document.getElementById('final-score').textContent = `${finalScore} dari 100`;
+            document.getElementById('result-time').textContent = `Waktu Pengerjaan: ${timeTaken}`;
+            document.getElementById('result-date').textContent = `Tanggal Selesai: ${resultData.tanggal}`;
+            document.getElementById('motivation-message').textContent = "Kerja bagus! Terus tingkatkan kemampuanmu 💪";
+
+            // Pastikan tombol download muncul
+            downloadBtn.style.display = 'block';
+        }
+
+        /**
+         * Menyimpan data hasil kuis ke localStorage (simulasi penyimpanan database).
+         * @param {object} result - Objek hasil kuis.
+         */
+        function saveResultToStorage(result) {
+            let results = JSON.parse(localStorage.getItem('quiz_results') || '[]');
+            results.push(result);
+            localStorage.setItem('quiz_results', JSON.stringify(results));
+        }
+
+        /**
+         * Mengonversi data JSON hasil kuis menjadi format CSV dan mengunduhnya.
+         */
+        function downloadResults() {
+            const results = JSON.parse(localStorage.getItem('quiz_results') || '[]');
+
+            if (results.length === 0) {
+                alert("Belum ada hasil kuis yang tersimpan.");
+                return;
+            }
+
+            // Header CSV
+            let csv = "Nama,Skor,Waktu Selesai,Tanggal\n";
+
+            // Isi data
+            results.forEach(item => {
+                csv += `${item.nama.replace(/,/g, '')},${item.skor},"${item.waktu_selesai}",${item.tanggal}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+
+            if (link.download !== undefined) {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                link.setAttribute("download", "hasil_kuis.csv");
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                alert("File hasil_kuis.csv berhasil diunduh!");
+            }
+        }
+
+
+        // --- Event Listeners ---
+
+        // 1. Tombol Mulai Kuis
+        startQuizBtn.addEventListener('click', () => {
+            studentName = studentNameInput.value.trim();
+            if (studentName === '') {
+                alert("Mohon masukkan nama Anda untuk memulai kuis.");
+                studentNameInput.focus();
+                return;
+            }
+
+            // Sembunyikan area awal, tampilkan area kuis
+            startArea.style.display = 'none';
+            quizArea.style.display = 'block';
+
+            // Nonaktifkan tombol mulai dan kirim (pencegahan submit ganda)
+            startQuizBtn.disabled = true;
+            submitBtn.disabled = false;
+
+            // Atur waktu mulai
+            startTime = new Date();
+
+            // Muat soal pertama
+            currentQuestionIndex = 0;
+            loadQuestion(currentQuestionIndex);
+        });
+
+        // 2. Tombol Sebelumnya
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion(currentQuestionIndex, 'prev');
+            }
+        });
+
+        // 3. Tombol Selanjutnya
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex, 'next');
+            }
+        });
+
+        // 4. Tombol Kirim Jawaban
+        submitBtn.addEventListener('click', () => {
+            const confirmed = confirm("Apakah Anda yakin ingin mengirim semua jawaban? Tindakan ini tidak dapat dibatalkan.");
+            if (confirmed) {
+                // Nonaktifkan tombol kirim setelah submit
+                submitBtn.disabled = true;
+                calculateScore();
+            }
+        });
+
+        // 5. Tombol Download Hasil
+        downloadBtn.addEventListener('click', downloadResults);
+
+        // --- Inisialisasi ---
+        document.addEventListener('DOMContentLoaded', checkCompletionStatus);
+    </script>
+
+</body>
+</html>
